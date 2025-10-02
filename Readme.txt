@@ -2,9 +2,7 @@ Curso:
 
 K3522, K3571
 
-Nro Grupo:
-
-
+Nro Grupo: 36
 
 Nombre y legajo de los integrantes:
 
@@ -14,5 +12,6 @@ Nombre y legajo de los integrantes:
 - Brenda Ybañez
 
 Mail del responsable:
+
 
 bybanez@frba.utn.edu.ar
