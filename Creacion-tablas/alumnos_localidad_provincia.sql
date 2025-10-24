@@ -1,24 +1,32 @@
-CREATE TABLE provincia(
+CREATE SCHEMA LOS_NORMALIZADORES;
+
+CREATE TABLE LOS_NORMALIZADORES.provincia(
 	id_provincia SMALLINT IDENTITY(1,1) PRIMARY KEY,
 	nombre_provincia VARCHAR(50)
 )
 
-CREATE TABLE localidad(
+CREATE TABLE LOS_NORMALIZADORES.localidad(
 	id_localidad SMALLINT IDENTITY(1,1) PRIMARY KEY,
 	nombre_localidad VARCHAR(50)
 )
 
-INSERT INTO localidad (nombre_localidad)
+INSERT INTO LOS_NORMALIZADORES.localidad (nombre_localidad)
 	SELECT DISTINCT Alumno_Localidad FROM gd_esquema.Maestra
 
-INSERT INTO provincia (nombre_provincia)
-	SELECT DISTINCT Profesor_Provincia FROM gd_esquema.Maestra
+INSERT INTO LOS_NORMALIZADORES.localidad (nombre_localidad)
+	SELECT DISTINCT Profesor_Localidad FROM gd_esquema.Maestra
+	WHERE Profesor_Localidad NOT IN (SELECT nombre_localidad FROM LOS_NORMALIZADORES.localidad)
 
-CREATE TABLE alumno(
+INSERT INTO LOS_NORMALIZADORES.provincia (nombre_provincia)
+	SELECT DISTINCT Alumno_Provincia 
+	FROM gd_esquema.Maestra
+	WHERE Alumno_Provincia IS NOT NULL
+
+CREATE TABLE LOS_NORMALIZADORES.alumno(
 	legajo_alumno INT PRIMARY KEY,
 	dni INT,
-	id_provincia SMALLINT REFERENCES provincia(id_provincia),
-	id_localidad SMALLINT REFERENCES localidad(id_localidad),
+	id_provincia SMALLINT REFERENCES LOS_NORMALIZADORES.provincia(id_provincia),
+	id_localidad SMALLINT REFERENCES LOS_NORMALIZADORES.localidad(id_localidad),
 	nombre VARCHAR(50),
 	apellido VARCHAR(50),
 	fecha_nacimiento DATETIME,
@@ -27,8 +35,7 @@ CREATE TABLE alumno(
 	telefono INT,
 )
 
-
-INSERT INTO alumno (legajo_alumno, dni, id_provincia, id_localidad, nombre, apellido, fecha_nacimiento, mail, direccion, telefono)
+INSERT INTO LOS_NORMALIZADORES.alumno (legajo_alumno, dni, id_provincia, id_localidad, nombre, apellido, fecha_nacimiento, mail, direccion, telefono)
 	SELECT DISTINCT Alumno_Legajo, 
 		   Alumno_Dni,
 		   p.id_provincia,
@@ -40,6 +47,11 @@ INSERT INTO alumno (legajo_alumno, dni, id_provincia, id_localidad, nombre, apel
 		   Alumno_Direccion, 
 		   Alumno_Telefono 
 	FROM gd_esquema.Maestra
-		INNER JOIN provincia p ON (p.nombre_provincia = Alumno_Provincia)
-		INNER JOIN localidad l ON (l.nombre_localidad = Alumno_Localidad)
+		INNER JOIN LOS_NORMALIZADORES.provincia p ON (p.nombre_provincia = Alumno_Provincia)
+		INNER JOIN LOS_NORMALIZADORES.localidad l ON (l.nombre_localidad = Alumno_Localidad)
 	WHERE Alumno_Legajo IS NOT NULL
+
+
+SELECT * FROM LOS_NORMALIZADORES.provincia
+SELECT * FROM LOS_NORMALIZADORES.localidad
+SELECT * FROM LOS_NORMALIZADORES.alumno
