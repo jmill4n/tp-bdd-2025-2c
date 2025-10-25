@@ -250,6 +250,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_ALUMNO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.alumno (legajo_alumno, dni, id_provincia, id_localidad, nombre, apellido, fecha_nacimiento, mail, direccion, telefono)
 	SELECT DISTINCT Alumno_Legajo, 
 		   Alumno_Dni,
 		   p.id_provincia,
@@ -270,6 +271,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_PROFESOR
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.profesor(dni, id_provincia, id_localidad, nombre, apellido, fecha_nacimiento, mail, direccion, telefono)
 	SELECT DISTINCT  
 		   Profesor_Dni,
 		   p.id_provincia,
@@ -289,6 +291,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_CATEGORIA
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.categoria (descripcion)
 	SELECT DISTINCT Curso_Categoria FROM gd_esquema.Maestra
 	WHERE Curso_Categoria IS NOT NULL
 END 
@@ -306,6 +309,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_SEDE
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.sede(id_provincia, id_localidad, nombre, direccion, telefono, mail, id_institucion)
 	SELECT DISTINCT p.id_provincia, l.id_localidad, Sede_Nombre, Sede_Direccion, Sede_Telefono, Sede_Mail, i.id_institucion
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.provincia p ON (Sede_Localidad = p.nombre_provincia)
@@ -317,6 +321,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_TURNO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.turno(descripcion)
 	SELECT DISTINCT Curso_Turno FROM gd_esquema.Maestra
 	WHERE Curso_Turno IS NOT NULL
 END
@@ -350,7 +355,8 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_TRABAJO
 AS
 BEGIN
-     SELECT
+	INSERT INTO LOS_NORMALIZADORES.trabajo_practico(nota, fecha_evaluacion, id_curso, legajo_alumno)
+    SELECT
 		Trabajo_Practico_Nota,
 		Trabajo_Practico_FechaEvaluacion,
 		c.id_curso,
@@ -365,6 +371,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_FACTURA
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.factura(id_factura, fecha_emision, fecha_vencimiento, total, legajo_alumno)
 	SELECT 
 		Factura_numero,
 		Factura_FechaEmision,
@@ -380,6 +387,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_MEDIO_PAGO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.medio_pago(descripcion)
 	SELECT DISTINCT Pago_MedioPago FROM gd_esquema.Maestra
 	WHERE Pago_MedioPago IS NOT NULL
 END
@@ -388,6 +396,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_ESTADO_INSCRIPCION
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.estado_inscripcion(estado)
 	SELECT DISTINCT Inscripcion_Estado FROM gd_esquema.Maestra
 	WHERE Inscripcion_Estado IS NOT NULL
 END
@@ -396,6 +405,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_INSCRIPCION
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.inscripcion(id_incripcion, fecha_respuesta, fecha_inscripcion, legajo_alumno, id_curso, id_estado)
 	SELECT DISTINCT
 		Inscripcion_Numero,
 		Inscripcion_FechaRespuesta,
@@ -414,6 +424,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_DIA 
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.dia(dia)
 	SELECT DISTINCT Curso_Dia FROM gd_esquema.Maestra
 	WHERE Curso_Dia IS NOT NULL
 END
@@ -422,6 +433,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_CURSO_DIA
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.curso_dia(id_curso, id_dia)
 	SELECT DISTINCT 
 		c.id_curso,
 		d.id_dia
@@ -450,6 +462,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_PERIODO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.periodo(anio, mes)
 	SELECT DISTINCT 
 	Periodo_Anio, 
 	Periodo_Mes 
@@ -461,6 +474,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_DETALLE_FACTURA
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.detalle_factura(importe, id_factura, id_periodo, id_curso)
 	SELECT DISTINCT
 		Detalle_Factura_Importe,
 		f.id_factura,
@@ -490,6 +504,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_MODULO_POR_CURSO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.modulo_por_curso(id_modulo, id_curso)
 	SELECT DISTINCT 
 		m.id_modulo,
 		c.id_curso
@@ -503,19 +518,21 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_EVALUACION
 AS
 BEGIN
-	SELECT DISTINCT 
-        mc.id_modulo_curso,
-        Evaluacion_Curso_fechaEvaluacion
-    FROM gd_esquema.Maestra
-        INNER JOIN LOS_NORMALIZADORES.modulo_por_curso mc ON (mc.id_curso = Curso_Codigo)
-        INNER JOIN LOS_NORMALIZADORES.modulo m ON (m.nombre = Modulo_Nombre AND m.id_modulo = mc.id_modulo)
-    WHERE Evaluacion_Curso_fechaEvaluacion IS NOT NULL AND Modulo_Nombre IS NOT NULL
+    INSERT INTO LOS_NORMALIZADORES.evaluacion(id_modulo_curso, fecha_evaluacion)
+        SELECT DISTINCT 
+            mc.id_modulo_curso,
+            Evaluacion_Curso_fechaEvaluacion
+        FROM gd_esquema.Maestra
+            INNER JOIN LOS_NORMALIZADORES.modulo_por_curso mc ON (mc.id_curso = Curso_Codigo)
+            INNER JOIN LOS_NORMALIZADORES.modulo m ON (m.nombre = Modulo_Nombre AND m.id_modulo = mc.id_modulo)
+        WHERE Evaluacion_Curso_fechaEvaluacion IS NOT NULL AND Modulo_Nombre IS NOT NULL
 END
 GO
 
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_EVALUACION_POR_ALUMNO
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.evaluacion_por_alumno(legajo_alumno, id_evaluacion, nota_evaluacion, presente, instancia)
 	SELECT 
     DISTINCT a.legajo_alumno,
         e.id_evaluacion,
@@ -549,18 +566,22 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_PREGUNTA 
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
 	SELECT DISTINCT 
 		Encuesta_Pregunta1
 	FROM gd_esquema.Maestra
 	WHERE Encuesta_Pregunta1 IS NOT NULL
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
 	SELECT DISTINCT 
 		Encuesta_Pregunta2
 	FROM gd_esquema.Maestra
 	WHERE Encuesta_Pregunta2 IS NOT NULL
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
 	SELECT DISTINCT 
 		Encuesta_Pregunta3
 	FROM gd_esquema.Maestra
 	WHERE Encuesta_Pregunta3 IS NOT NULL
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
 	SELECT DISTINCT 
 		Encuesta_Pregunta4
 	FROM gd_esquema.Maestra
@@ -571,6 +592,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_DETALLE_ENCUESTA
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
 	SELECT
 		e.id_encuesta,
 		p.id_pregunta,
@@ -578,21 +600,26 @@ BEGIN
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta1)
-	SELECT 
+	
+	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+    SELECT 
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota2
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta2)
-	SELECT  
+	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+    SELECT  
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota3
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta3)
-	SELECT  
+        
+	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+    SELECT  
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota4
@@ -605,6 +632,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_EXAMEN_FINAL
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.examen_final(fecha, hora, descripcion, id_curso)
 	SELECT DISTINCT
 		Examen_Final_Fecha,
 		Examen_Final_Hora,
@@ -619,6 +647,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_INSCRIPCION_FINAL
 AS
 BEGIN
+INSERT INTO LOS_NORMALIZADORES.inscripcion_final(id_inscripcion_final, fecha, legajo_alumno, id_examen_final)
 	SELECT DISTINCT
 		Inscripcion_Final_Nro,
 		Inscripcion_Final_Fecha,
@@ -634,6 +663,7 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_EVALUACION_FINAL
 AS
 BEGIN
+	INSERT INTO LOS_NORMALIZADORES.evaluacion_final(nota, presente, id_profesor, id_inscripcion_final)
 	SELECT
 		Evaluacion_Final_Nota,
 		Evaluacion_Final_Presente,
@@ -646,7 +676,6 @@ BEGIN
 	WHERE Evaluacion_Final_Presente IS NOT NULL
 END
 GO
-
 
 EXEC LOS_NORMALIZADORES.MIGRACION_PROVINCIA
 EXEC LOS_NORMALIZADORES.MIGRACION_LOCALIDAD
