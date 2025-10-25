@@ -458,7 +458,7 @@ CREATE TABLE LOS_NORMALIZADORES.detalle_encuesta(
 )
 
 INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-	SELECT DISTINCT 
+	SELECT
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota1
@@ -467,7 +467,7 @@ INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respue
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta1)
 
 INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-	SELECT DISTINCT 
+	SELECT 
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota2
@@ -476,7 +476,7 @@ INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respue
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta2)
 
 INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-	SELECT DISTINCT 
+	SELECT  
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota3
@@ -485,7 +485,7 @@ INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respue
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta3)
 
 INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-	SELECT DISTINCT 
+	SELECT  
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota4
