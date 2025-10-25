@@ -671,7 +671,7 @@ BEGIN
 		ifinal.id_inscripcion_final
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.profesor p ON p.nombre = Profesor_nombre
-		INNER JOIN LOS_NORMALIZADORES.inscripcion_final ifinal ON (ifinal.legajo_alumno = Alumno_Legajo AND ifinal.fecha)
+		INNER JOIN LOS_NORMALIZADORES.inscripcion_final ifinal ON (ifinal.legajo_alumno = Alumno_Legajo)
 		INNER JOIN LOS_NORMALIZADORES.examen_final ef ON (Examen_Final_Fecha = ef.fecha AND Examen_Final_Hora = ef.hora AND Examen_Final_Descripcion = ef.descripcion AND ifinal.id_examen_final = ef.id_examen_final)
 	WHERE Evaluacion_Final_Presente IS NOT NULL
 END
