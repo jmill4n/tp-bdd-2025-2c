@@ -372,7 +372,7 @@ CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_FACTURA
 AS
 BEGIN
 	INSERT INTO LOS_NORMALIZADORES.factura(id_factura, fecha_emision, fecha_vencimiento, total, legajo_alumno)
-	SELECT 
+	SELECT DISTINCT
 		Factura_numero,
 		Factura_FechaEmision,
 		Factura_FechaVencimiento,
