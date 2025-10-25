@@ -221,7 +221,6 @@ INSERT INTO LOS_NORMALIZADORES.medio_pago(descripcion)
 	WHERE Pago_MedioPago IS NOT NULL
 
 
-
 CREATE TABLE LOS_NORMALIZADORES.estado_inscripcion(
 	id_estado INT IDENTITY(1,1) PRIMARY KEY,
 	estado VARCHAR(20),
@@ -422,7 +421,77 @@ INSERT INTO LOS_NORMALIZADORES.encuesta(fecha_registro, observacion, id_curso)
 		INNER JOIN LOS_NORMALIZADORES.curso c ON (c.id_curso = Curso_Codigo)
 	WHERE Encuesta_FechaRegistro IS NOT NULL
 
+CREATE TABLE LOS_NORMALIZADORES.pregunta(
+	id_pregunta INT IDENTITY(1,1) PRIMARY KEY,
+	pregunta VARCHAR(250)
+)
 
+INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
+	SELECT DISTINCT 
+		Encuesta_Pregunta1
+	FROM gd_esquema.Maestra
+	WHERE Encuesta_Pregunta1 IS NOT NULL
+
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
+	SELECT DISTINCT 
+		Encuesta_Pregunta2
+	FROM gd_esquema.Maestra
+	WHERE Encuesta_Pregunta2 IS NOT NULL
+
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
+	SELECT DISTINCT 
+		Encuesta_Pregunta3
+	FROM gd_esquema.Maestra
+	WHERE Encuesta_Pregunta3 IS NOT NULL
+
+	INSERT INTO LOS_NORMALIZADORES.pregunta(pregunta)
+	SELECT DISTINCT 
+		Encuesta_Pregunta4
+	FROM gd_esquema.Maestra
+	WHERE Encuesta_Pregunta4 IS NOT NULL
+
+CREATE TABLE LOS_NORMALIZADORES.detalle_encuesta(
+	id_detalle INT IDENTITY(1,1) PRIMARY KEY,
+	id_encuesta INT REFERENCES LOS_NORMALIZADORES.encuesta(id_encuesta),
+	id_pregunta INT REFERENCES LOS_NORMALIZADORES.pregunta(id_pregunta),
+	respuesta TINYINT
+)
+
+INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+	SELECT DISTINCT 
+		e.id_encuesta,
+		p.id_pregunta,
+		Encuesta_Nota1
+	FROM gd_esquema.Maestra
+		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
+		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta1)
+
+INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+	SELECT DISTINCT 
+		e.id_encuesta,
+		p.id_pregunta,
+		Encuesta_Nota2
+	FROM gd_esquema.Maestra
+		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
+		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta2)
+
+INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+	SELECT DISTINCT 
+		e.id_encuesta,
+		p.id_pregunta,
+		Encuesta_Nota3
+	FROM gd_esquema.Maestra
+		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
+		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta3)
+
+INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
+	SELECT DISTINCT 
+		e.id_encuesta,
+		p.id_pregunta,
+		Encuesta_Nota4
+	FROM gd_esquema.Maestra
+		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
+		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta4)
 
 -- GRUPO 2
 
@@ -472,15 +541,17 @@ CREATE TABLE LOS_NORMALIZADORES.evaluacion_final(
 )
 
 INSERT INTO LOS_NORMALIZADORES.evaluacion_final(nota, presente, id_profesor, id_inscripcion_final)
-	SELECT DISTINCT
+	SELECT
 		Evaluacion_Final_Nota,
 		Evaluacion_Final_Presente,
 		p.id_profesor,
 		ifinal.id_inscripcion_final
 	FROM gd_esquema.Maestra
-		INNER JOIN LOS_NORMALIZADORES.profesor p ON LTRIM(RTRIM(UPPER(p.nombre))) = LTRIM(RTRIM(UPPER(Profesor_nombre)))
-		INNER JOIN LOS_NORMALIZADORES.inscripcion_final ifinal ON (ifinal.id_inscripcion_final = Inscripcion_Final_Nro)
-	WHERE Evaluacion_Final_Nota IS NOT NULL
+		INNER JOIN LOS_NORMALIZADORES.profesor p ON p.nombre = Profesor_nombre
+		INNER JOIN LOS_NORMALIZADORES.inscripcion_final ifinal ON (ifinal.legajo_alumno = Alumno_Legajo AND ifinal.fecha)
+		INNER JOIN LOS_NORMALIZADORES.examen_final ef ON (Examen_Final_Fecha = ef.fecha AND Examen_Final_Hora = ef.hora AND Examen_Final_Descripcion = ef.descripcion AND ifinal.id_examen_final = ef.id_examen_final)
+	WHERE Evaluacion_Final_Presente IS NOT NULL
+
 ------------------------------------------------------------------------------------------------------
 
 SELECT * FROM LOS_NORMALIZADORES.provincia
