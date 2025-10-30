@@ -1,76 +1,77 @@
 CREATE SCHEMA LOS_NORMALIZADORES;
+GO
 
 CREATE TABLE LOS_NORMALIZADORES.provincia(
 	id_provincia BIGINT IDENTITY(1,1) PRIMARY KEY,
-	nombre_provincia NVARCHAR(255)
+	nombre_provincia NVARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.localidad(
 	id_localidad BIGINT IDENTITY(1,1) PRIMARY KEY,
-	nombre_localidad NVARCHAR(255)
+	nombre_localidad NVARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.alumno(
 	legajo_alumno BIGINT PRIMARY KEY,
-	dni BIGINT,
+	dni BIGINT NOT NULL UNIQUE,
 	id_provincia BIGINT REFERENCES LOS_NORMALIZADORES.provincia(id_provincia),
-	id_localidad BIGINT REFERENCES LOS_NORMALIZADORES.localidad(id_localidad),
-	nombre VARCHAR(255),
-	apellido VARCHAR(255),
-	fecha_nacimiento DATETIME2,
-	mail VARCHAR(255),
-	direccion VARCHAR(255),
-	telefono VARCHAR(255),
+	id_localidad BIGINT REFERENCES LOS_NORMALIZADORES.localidad(id_localidad), 
+	nombre VARCHAR(255) NOT NULL,
+	apellido VARCHAR(255) NOT NULL,
+	fecha_nacimiento DATETIME2 NOT NULL,
+	mail VARCHAR(255) NOT NULL,
+	direccion VARCHAR(255) NOT NULL,
+	telefono VARCHAR(255)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.profesor(
 	id_profesor BIGINT IDENTITY(1,1) PRIMARY KEY,
-	dni NVARCHAR(255),
+	dni NVARCHAR(255) NOT NULL UNIQUE,
 	id_provincia BIGINT REFERENCES LOS_NORMALIZADORES.provincia(id_provincia),
 	id_localidad BIGINT REFERENCES LOS_NORMALIZADORES.localidad(id_localidad),
-	nombre NVARCHAR(255),
-	apellido NVARCHAR(255),
-	fecha_nacimiento DATETIME2,
-	mail NVARCHAR(255),
-	direccion NVARCHAR(255),
-	telefono NVARCHAR(255),
+	nombre NVARCHAR(255) NOT NULL,
+	apellido NVARCHAR(255) NOT NULL,
+	fecha_nacimiento DATETIME2 NOT NULL,
+	mail NVARCHAR(255) NOT NULL,
+	direccion NVARCHAR(255) NOT NULL,
+	telefono NVARCHAR(255)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.categoria(
 	id_categoria BIGINT IDENTITY(1,1) PRIMARY KEY,
-	descripcion VARCHAR(255)
+	descripcion VARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.institucion(
 	id_institucion BIGINT IDENTITY(1,1) PRIMARY KEY,
-	nombre NVARCHAR(255),
-	razon_social NVARCHAR(255),
-	cuit NVARCHAR(255)
+	nombre NVARCHAR(255) NOT NULL,
+	razon_social NVARCHAR(255) NOT NULL,
+	cuit NVARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.sede(
 	id_sede BIGINT IDENTITY(1,1) PRIMARY KEY,
 	id_provincia BIGINT REFERENCES LOS_NORMALIZADORES.provincia(id_provincia),
 	id_localidad BIGINT REFERENCES LOS_NORMALIZADORES.localidad(id_localidad),
-	nombre NVARCHAR(255),
-	direccion NVARCHAR(255),
+	nombre NVARCHAR(255) NOT NULL,
+	direccion NVARCHAR(255) NOT NULL,
 	telefono NVARCHAR(255),
-	mail NVARCHAR(255),
+	mail NVARCHAR(255) NOT NULL,
 	id_institucion BIGINT REFERENCES LOS_NORMALIZADORES.institucion(id_institucion)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.turno(
 	id_turno BIGINT IDENTITY(1,1) PRIMARY KEY,
-	descripcion VARCHAR(255)
+	descripcion VARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.curso(
 	id_curso BIGINT PRIMARY KEY,
-	nombre VARCHAR(255),
+	nombre VARCHAR(255) NOT NULL,
 	descripcion VARCHAR(255),
-	fecha_inicio DATETIME2,
-	fecha_fin DATETIME2,
-	duracion_meses BIGINT,
+	fecha_inicio DATETIME2 NOT NULL,
+	fecha_fin DATETIME2 NOT NULL,
+	duracion_meses BIGINT NOT NULL,
 	precio_mensual DECIMAL(38,2),
 	id_profesor BIGINT REFERENCES LOS_NORMALIZADORES.profesor(id_profesor),
 	id_categoria BIGINT REFERENCES LOS_NORMALIZADORES.categoria(id_categoria),
@@ -88,26 +89,26 @@ CREATE TABLE LOS_NORMALIZADORES.trabajo_practico(
 
 CREATE TABLE LOS_NORMALIZADORES.factura(
 	id_factura BIGINT PRIMARY KEY,
-	fecha_emision DATETIME2,
-	fecha_vencimiento DATETIME2,
-	total DECIMAL(18,2),
+	fecha_emision DATETIME2 NOT NULL,
+	fecha_vencimiento DATETIME2 NOT NULL,
+	total DECIMAL(18,2) NOT NULL CHECK(total >= 0),
 	legajo_alumno BIGINT REFERENCES LOS_NORMALIZADORES.alumno(legajo_alumno)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.medio_pago(
 	id_medio_pago BIGINT IDENTITY(1,1) PRIMARY KEY,
-	descripcion VARCHAR(255),
+	descripcion VARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.estado_inscripcion(
 	id_estado BIGINT IDENTITY(1,1) PRIMARY KEY,
-	estado VARCHAR(255),
+	estado VARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.inscripcion(
 	id_incripcion BIGINT PRIMARY KEY,
-	fecha_respuesta DATETIME2,
-	fecha_inscripcion DATETIME2,
+	fecha_respuesta DATETIME2 ,
+	fecha_inscripcion DATETIME2 NOT NULL,
 	legajo_alumno BIGINT REFERENCES LOS_NORMALIZADORES.alumno(legajo_alumno),
 	id_curso BIGINT REFERENCES LOS_NORMALIZADORES.curso(id_curso),
 	id_estado BIGINT REFERENCES LOS_NORMALIZADORES.estado_inscripcion(id_estado)
@@ -115,7 +116,7 @@ CREATE TABLE LOS_NORMALIZADORES.inscripcion(
 
 CREATE TABLE LOS_NORMALIZADORES.dia(
 	id_dia BIGINT IDENTITY(1,1) PRIMARY KEY,
-	dia VARCHAR(255)
+	dia VARCHAR(255) NOT NULL UNIQUE
 )
 
 CREATE TABLE LOS_NORMALIZADORES.curso_dia(
@@ -126,21 +127,21 @@ CREATE TABLE LOS_NORMALIZADORES.curso_dia(
 
 CREATE TABLE LOS_NORMALIZADORES.pago(
 	id_pago BIGINT IDENTITY(1,1) PRIMARY KEY,
-	fecha DATETIME2,
-	importe DECIMAL(18,2),
-	MedioPago VARCHAR(255),
+	fecha DATETIME2 NOT NULL,
+	importe DECIMAL(18,2) NOT NULL CHECK(importe >= 0),
+	MedioPago VARCHAR(255) NOT NULL,
 	id_factura BIGINT REFERENCES LOS_NORMALIZADORES.factura(id_factura)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.periodo(
 	id_periodo BIGINT IDENTITY(1,1) PRIMARY KEY,
-	anio BIGINT,
-	mes BIGINT
+	anio BIGINT NOT NULL,
+	mes BIGINT NOT NULL
 )
 
 CREATE TABLE LOS_NORMALIZADORES.detalle_factura(
 	id_detalle_factura BIGINT IDENTITY(1,1) PRIMARY KEY,
-	importe DECIMAL(18,2),
+	importe DECIMAL(18,2) NOT NULL CHECK(importe >= 0),
 	id_factura BIGINT REFERENCES LOS_NORMALIZADORES.factura(id_factura),
 	id_periodo BIGINT REFERENCES LOS_NORMALIZADORES.periodo(id_periodo),
 	id_curso BIGINT REFERENCES LOS_NORMALIZADORES.curso(id_curso)
@@ -148,7 +149,7 @@ CREATE TABLE LOS_NORMALIZADORES.detalle_factura(
 
 CREATE TABLE LOS_NORMALIZADORES.modulo(
 	id_modulo BIGINT IDENTITY(1,1) PRIMARY KEY,
-	nombre VARCHAR(255),
+	nombre VARCHAR(255) NOT NULL,
 	descripcion VARCHAR(255)
 )
 
@@ -168,21 +169,21 @@ CREATE TABLE LOS_NORMALIZADORES.evaluacion_por_alumno(
     id_evaluacion BIGINT REFERENCES LOS_NORMALIZADORES.evaluacion(id_evaluacion),
     legajo_alumno BIGINT REFERENCES LOS_NORMALIZADORES.alumno(legajo_alumno),
     nota_evaluacion BIGINT,
-    presente BIT,
-    instancia BIGINT,
+    presente BIT NOT NULL,
+    instancia BIGINT NOT NULL,
     PRIMARY KEY (id_evaluacion, legajo_alumno)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.encuesta(
 	id_encuesta BIGINT IDENTITY(1,1) PRIMARY KEY,
-	fecha_registro DATETIME2,
+	fecha_registro DATETIME2 NOT NULL,
 	observacion VARCHAR(255),
-	id_curso BIGINT REFERENCES LOS_NORMALIZADORES.curso(id_curso),
+	id_curso BIGINT REFERENCES LOS_NORMALIZADORES.curso(id_curso)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.pregunta(
 	id_pregunta BIGINT IDENTITY(1,1) PRIMARY KEY,
-	pregunta VARCHAR(255)
+	pregunta VARCHAR(255) NOT NULL
 )
 
 CREATE TABLE LOS_NORMALIZADORES.detalle_encuesta(
@@ -194,15 +195,15 @@ CREATE TABLE LOS_NORMALIZADORES.detalle_encuesta(
 
 CREATE TABLE LOS_NORMALIZADORES.examen_final(
 	id_examen_final BIGINT IDENTITY(1,1) PRIMARY KEY,
-	fecha DATETIME2,
-	hora VARCHAR(255), 
+	fecha DATETIME2 NOT NULL,
+	hora VARCHAR(255) NOT NULL, 
 	descripcion VARCHAR(255),
 	id_curso BIGINT REFERENCES LOS_NORMALIZADORES.curso(id_curso)
 )
 
 CREATE TABLE LOS_NORMALIZADORES.inscripcion_final(
 	id_inscripcion_final BIGINT PRIMARY KEY,
-	fecha DATETIME2,
+	fecha DATETIME2 NOT NULL,
 	legajo_alumno BIGINT REFERENCES LOS_NORMALIZADORES.alumno(legajo_alumno),
 	id_examen_final BIGINT REFERENCES LOS_NORMALIZADORES.examen_final(id_examen_final)
 )
@@ -210,11 +211,30 @@ CREATE TABLE LOS_NORMALIZADORES.inscripcion_final(
 CREATE TABLE LOS_NORMALIZADORES.evaluacion_final(
 	id_evaluacion_final BIGINT IDENTITY(1,1) PRIMARY KEY,
 	nota BIGINT,
-	presente BIT,
+	presente BIT NOT NULL,
 	id_profesor BIGINT REFERENCES LOS_NORMALIZADORES.profesor(id_profesor),
 	id_inscripcion_final BIGINT REFERENCES LOS_NORMALIZADORES.inscripcion_final(id_inscripcion_final)
 )
 
+CREATE INDEX idx_provincia_nombre 
+ON LOS_NORMALIZADORES.provincia (nombre_provincia);
+GO
+
+CREATE INDEX idx_localidad_nombre 
+ON LOS_NORMALIZADORES.localidad (nombre_localidad);
+GO
+
+CREATE INDEX idx_profesor_nombre
+ON LOS_NORMALIZADORES.profesor (nombre);
+GO
+
+CREATE INDEX idx_periodo_anio_mes
+ON LOS_NORMALIZADORES.periodo(anio, mes);
+GO
+
+CREATE INDEX idx_categoria_descripcion 
+ON LOS_NORMALIZADORES.categoria (descripcion);
+GO
 
  -- STORED PROCEDURES 
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_PROVINCIA
@@ -674,6 +694,27 @@ BEGIN
 		INNER JOIN LOS_NORMALIZADORES.inscripcion_final ifinal ON (ifinal.legajo_alumno = Alumno_Legajo)
 		INNER JOIN LOS_NORMALIZADORES.examen_final ef ON (Examen_Final_Fecha = ef.fecha AND Examen_Final_Hora = ef.hora AND Examen_Final_Descripcion = ef.descripcion AND ifinal.id_examen_final = ef.id_examen_final)
 	WHERE Evaluacion_Final_Presente IS NOT NULL
+END
+GO
+
+CREATE TRIGGER LOS_NORMALIZADORES.trg_ActualizarTotalFactura
+ON LOS_NORMALIZADORES.detalle_factura
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    UPDATE f
+    SET f.total = COALESCE((
+            SELECT SUM(df.importe)
+            FROM LOS_NORMALIZADORES.detalle_factura df
+            WHERE df.id_factura = f.id_factura
+        ), 0)
+    FROM LOS_NORMALIZADORES.factura f
+    WHERE f.id_factura IN (
+        SELECT id_factura FROM inserted WHERE id_factura IS NOT NULL
+    )
+    OR f.id_factura IN (
+        SELECT id_factura FROM deleted WHERE id_factura IS NOT NULL
+    );
 END
 GO
 
