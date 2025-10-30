@@ -1,5 +1,5 @@
 CREATE SCHEMA LOS_NORMALIZADORES;
-GO
+-GO
 
 CREATE TABLE LOS_NORMALIZADORES.provincia(
 	id_provincia BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -697,14 +697,14 @@ BEGIN
 END
 GO
 
-CREATE TRIGGER LOS_NORMALIZADORES.trg_ActualizarTotalFactura
+CREATE OR ALTER TRIGGER LOS_NORMALIZADORES.trg_ActualizarTotalFactura
 ON LOS_NORMALIZADORES.detalle_factura
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
     UPDATE f
     SET f.total = COALESCE((
-            SELECT SUM(df.importe)
+            SELECT SUM(COALESCE(df.importe, 0))
             FROM LOS_NORMALIZADORES.detalle_factura df
             WHERE df.id_factura = f.id_factura
         ), 0)
