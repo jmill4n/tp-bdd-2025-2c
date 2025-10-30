@@ -1,5 +1,7 @@
 CREATE SCHEMA LOS_NORMALIZADORES;
--GO
+GO
+
+-- Creacion de Tablas
 
 CREATE TABLE LOS_NORMALIZADORES.provincia(
 	id_provincia BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -216,6 +218,8 @@ CREATE TABLE LOS_NORMALIZADORES.evaluacion_final(
 	id_inscripcion_final BIGINT REFERENCES LOS_NORMALIZADORES.inscripcion_final(id_inscripcion_final)
 )
 
+-- Creacion de Indices
+
 CREATE INDEX idx_provincia_nombre 
 ON LOS_NORMALIZADORES.provincia (nombre_provincia);
 GO
@@ -236,7 +240,8 @@ CREATE INDEX idx_categoria_descripcion
 ON LOS_NORMALIZADORES.categoria (descripcion);
 GO
 
- -- STORED PROCEDURES 
+-- Creacion de Stored Procedures para migracion de datos 
+
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_PROVINCIA
 AS
 BEGIN
@@ -697,6 +702,8 @@ BEGIN
 END
 GO
 
+-- Creacion de Triggers
+
 CREATE OR ALTER TRIGGER LOS_NORMALIZADORES.trg_ActualizarTotalFactura
 ON LOS_NORMALIZADORES.detalle_factura
 AFTER INSERT, UPDATE, DELETE
@@ -717,6 +724,8 @@ BEGIN
     );
 END
 GO
+
+-- Ejecucion de los Stored Procedures para migracion de datos
 
 EXEC LOS_NORMALIZADORES.MIGRACION_PROVINCIA
 EXEC LOS_NORMALIZADORES.MIGRACION_LOCALIDAD
