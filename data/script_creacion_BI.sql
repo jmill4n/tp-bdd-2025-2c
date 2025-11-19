@@ -31,6 +31,74 @@ CREATE TABLE LOS_NORMALIZADORES.BI_hecho_inscripcion(
     PRIMARY KEY(id_tiempo, id_sede, id_turno, id_categoria)
 )
 
+CREATE TABLE BI_dimension_curso(
+    id_curso BIGINT IDENTITY(1,1) PRIMARY KEY,
+    nombre_curso NVARCHAR(255) UNIQUE
+)
+
+CREATE TABLE BI_hecho_cursada(
+    id_tiempo BIGINT REFERENCES BI_dimension_tiempo(id_tiempo),
+    id_sede BIGINT REFERENCES BI_dimension_sede(id_sede),
+    id_curso BIGINT REFERENCES BI_dimension_curso(id_curso),
+    porcentaje_aprobacion BIGINT,
+    promedio_finalizacion BIGINT,
+    PRIMARY KEY(id_tiempo, id_sede, id_curso)
+)
+
+CREATE TABLE BI_dimension_rango_etario_alumnos(
+    id_rango_etario BIGINT IDENTITY(1,1) PRIMARY KEY,
+    minimo BIGINT,
+    maximo BIGINT
+)
+
+CREATE TABLE BI_hecho_final(
+    id_tiempo BIGINT REFERENCES BI_dimension_tiempo(id_tiempo),
+    id_sede BIGINT REFERENCES BI_dimension_sede(id_sede),
+    id_categoria BIGINT REFERENCES BI_dimension_categoria_curso(id_categoria),
+    id_rango_etario BIGINT REFERENCES BI_dimension_rango_etario_alumnos(id_rango_etario),
+    promedio_nota BIGINT,
+    porcentaje_ausentes BIGINT,
+    PRIMARY KEY(id_tiempo, id_sede, id_categoria, id_rango_etario)
+)
+
+CREATE TABLE BI_dimension_medio_de_pago(
+    id_medio_de_pago BIGINT IDENTITY(1,1) PRIMARY KEY,
+    descripcion_medio_de_pago NVARCHAR(255) UNIQUE
+)
+
+CREATE TABLE BI_hecho_pago(
+    id_tiempo BIGINT REFERENCES BI_dimension_tiempo(id_tiempo),
+    id_sede BIGINT REFERENCES BI_dimension_sede(id_sede),
+    id_categoria BIGINT REFERENCES BI_dimension_categoria_curso(id_categoria),
+    id_medio_de_pago BIGINT REFERENCES BI_dimension_medio_de_pago(id_medio_de_pago),
+    porcentaje_fuera_termino BIGINT,
+    monto_adeudado BIGINT,
+    monto_ingresos BIGINT,
+    PRIMARY KEY(id_tiempo, id_sede, id_categoria, id_medio_de_pago)
+)
+
+CREATE TABLE BI_dimension_bloque_de_satisfaccion(
+    id_bloque_satisfaccion BIGINT IDENTITY(1,1) PRIMARY KEY,
+    descripcion_bloque NVARCHAR(255) UNIQUE,
+    minimo BIGINT,
+    maximo BIGINT
+)
+
+CREATE TABLE BI_dimension_rango_etario_profesores(
+    id_rango_etario_profesor BIGINT IDENTITY(1,1) PRIMARY KEY,
+    minimo BIGINT,
+    maximo BIGINT
+)
+
+CREATE TABLE BI_hecho_encuesta(
+    id_tiempo BIGINT REFERENCES BI_dimension_tiempo(id_tiempo),
+    id_sede BIGINT REFERENCES BI_dimension_sede(id_sede),
+    id_rango_etario_profesor BIGINT REFERENCES BI_dimension_rango_etario_profesores(id_rango_etario_profesor),
+    id_bloque_satisfaccion BIGINT REFERENCES BI_dimension_bloque_de_satisfaccion(id_bloque_satisfaccion),
+    cantidad_satisfaccion BIGINT,
+    PRIMARY KEY(id_tiempo, id_sede, id_bloque_satisfaccion, id_rango_etario_profesor)
+)
+
 -- Funciones
 GO
 CREATE FUNCTION LOS_NORMALIZADORES.FUNC_cuatrimestre(
