@@ -618,7 +618,7 @@ CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_DETALLE_ENCUESTA
 AS
 BEGIN
 	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-	SELECT
+	SELECT DISTINCT
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota1
@@ -627,15 +627,16 @@ BEGIN
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta1)
 	
 	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-    SELECT 
+    SELECT DISTINCT
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota2
 	FROM gd_esquema.Maestra
 		INNER JOIN LOS_NORMALIZADORES.encuesta e ON (e.fecha_registro = Encuesta_FechaRegistro AND e.id_curso = Curso_Codigo)
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta2)
+
 	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-    SELECT  
+    SELECT DISTINCT
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota3
@@ -644,7 +645,7 @@ BEGIN
 		INNER JOIN LOS_NORMALIZADORES.pregunta p ON (p.pregunta = Encuesta_Pregunta3)
         
 	INSERT INTO LOS_NORMALIZADORES.detalle_encuesta(id_encuesta, id_pregunta, respuesta)
-    SELECT  
+    SELECT DISTINCT
 		e.id_encuesta,
 		p.id_pregunta,
 		Encuesta_Nota4
