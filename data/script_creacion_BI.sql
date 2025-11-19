@@ -1,3 +1,111 @@
+-------------------------------------------
+-- ELIMINAR VISTAS
+-------------------------------------------
+IF OBJECT_ID('LOS_NORMALIZADORES.VW_BI_inscripciones_cat_turnos', 'V') IS NOT NULL
+    DROP VIEW LOS_NORMALIZADORES.VW_BI_inscripciones_cat_turnos;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.VW_BI_inscripciones_tasa_rechazo', 'V') IS NOT NULL
+    DROP VIEW LOS_NORMALIZADORES.VW_BI_inscripciones_tasa_rechazo;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.VW_BI_desempenio_cursada_sede', 'V') IS NOT NULL
+    DROP VIEW LOS_NORMALIZADORES.VW_BI_desempenio_cursada_sede;
+
+
+-------------------------------------------
+-- ELIMINAR FUNCIONES
+-------------------------------------------
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_cuatrimestre', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_cuatrimestre;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_total_inscriptos', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_total_inscriptos;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_aprobados_cursada', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_aprobados_cursada;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_duracion_finalizacion_dias', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_duracion_finalizacion_dias;
+
+
+-------------------------------------------
+-- ELIMINAR PROCEDURES
+-------------------------------------------
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRACION_TURNO_CURSO', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRACION_TURNO_CURSO;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRACION_SEDE', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRACION_SEDE;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRACION_TIEMPO', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRACION_TIEMPO;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRACION_CATEGORIA', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRACION_CATEGORIA;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRACION_HECHO_INSCRIPCION', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRACION_HECHO_INSCRIPCION;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRAR_CURSO', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRAR_CURSO;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRAR_HECHO_CURSADA', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRAR_HECHO_CURSADA;
+
+
+-------------------------------------------
+-- ELIMINAR TABLAS (hechos primero, luego dimensiones)
+-------------------------------------------
+
+-- HECHOS
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_hecho_inscripcion', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_hecho_inscripcion;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_hecho_cursada', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_hecho_cursada;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_hecho_final', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_hecho_final;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_hecho_pago', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_hecho_pago;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_hecho_encuesta', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_hecho_encuesta;
+
+
+-- DIMENSIONES
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_turno_curso', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_turno_curso;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_sede', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_sede;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_categoria_curso', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_categoria_curso;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_tiempo', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_tiempo;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_curso', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_curso;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_rango_etario_alumnos', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_rango_etario_alumnos;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_medio_de_pago', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_medio_de_pago;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores', 'U') IS NOT NULL
+    DROP TABLE LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores;
+
+-------------------------------------------
+-- FIN
+-------------------------------------------
+PRINT 'Se eliminaron todas las vistas, funciones, SP y tablas BI.';
+
 -- Creación de tablas
 CREATE TABLE LOS_NORMALIZADORES.BI_dimension_turno_curso(
     id_turno BIGINT IDENTITY(1,1) PRIMARY KEY,
@@ -40,8 +148,10 @@ CREATE TABLE LOS_NORMALIZADORES.BI_hecho_cursada(
     id_tiempo BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_tiempo(id_tiempo),
     id_sede BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_sede(id_sede),
     id_curso BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_curso(id_curso),
-    porcentaje_aprobacion BIGINT,
-    promedio_finalizacion BIGINT,
+    id_categoria BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_categoria_curso(id_categoria),
+    duracion_finalizacion_dias BIGINT,
+    cantidad_aprobados BIGINT,
+    cantidad_inscriptos BIGINT,
     PRIMARY KEY(id_tiempo, id_sede, id_curso)
 )
 
@@ -123,12 +233,11 @@ RETURNS BIGINT
 AS
 BEGIN
     RETURN (
-        SELECT COUNT(DISTINCT ea.legajo_alumno)
-        FROM LOS_NORMALIZADORES.curso c
-            JOIN LOS_NORMALIZADORES.modulo_por_curso mc ON c.id_curso = mc.id_curso
-            JOIN LOS_NORMALIZADORES.evaluacion e ON e.id_modulo_curso = mc.id_modulo_curso
-            JOIN LOS_NORMALIZADORES.evaluacion_por_alumno ea ON e.id_evaluacion = ea.id_evaluacion
-            WHERE c.id_curso = @id_curso
+        SELECT 
+            COUNT(DISTINCT i.legajo_alumno)
+        FROM LOS_NORMALIZADORES.inscripcion i
+        JOIN LOS_NORMALIZADORES.estado_inscripcion ei ON i.id_estado = ei.id_estado
+        WHERE i.id_curso = @id_curso AND ei.estado = 'Confirmada'
     )
 END
 GO
@@ -162,6 +271,27 @@ BEGIN
 END
 GO
 
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_duracion_finalizacion_dias(
+    @id_curso BIGINT
+)
+RETURNS BIGINT
+AS
+BEGIN
+    RETURN
+        (
+            SELECT SUM(notas.dias)
+            FROM (
+                SELECT ifi.legajo_alumno, DATEDIFF(day, c.fecha_inicio, f.fecha) AS dias
+                FROM LOS_NORMALIZADORES.curso c
+                JOIN LOS_NORMALIZADORES.examen_final f ON c.id_curso = f.id_curso
+                JOIN LOS_NORMALIZADORES.inscripcion_final ifi ON f.id_examen_final = ifi.id_examen_final
+                JOIN LOS_NORMALIZADORES.evaluacion_final ef ON ifi.id_inscripcion_final = ef.id_inscripcion_final
+                WHERE c.id_curso = @id_curso AND ef.presente = 1 AND ef.nota >= 4
+                GROUP BY ifi.legajo_alumno, c.id_curso, c.fecha_inicio, f.fecha
+            ) AS notas
+        )
+END
+GO
 -- Migracion
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_TURNO_CURSO
 AS
@@ -171,6 +301,7 @@ BEGIN
             descripcion
         FROM LOS_NORMALIZADORES.turno
 END
+GO
 
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_SEDE
 AS
@@ -254,20 +385,23 @@ GO
 CREATE PROCEDURE LOS_NORMALIZADORES.MIGRAR_HECHO_CURSADA
 AS
 BEGIN
-    INSERT INTO LOS_NORMALIZADORES.BI_hecho_cursada(id_tiempo, id_sede, id_curso, porcentaje_aprobacion, promedio_finalizacion)
+    INSERT INTO LOS_NORMALIZADORES.BI_hecho_cursada(id_tiempo, id_sede, id_curso, id_categoria, duracion_finalizacion_dias, cantidad_aprobados, cantidad_inscriptos)
         SELECT 
             dt.id_tiempo,
             ds.id_sede,
             dc.id_curso,
-            LOS_NORMALIZADORES.FUNC_aprobados_cursada(c.id_curso) * 100.0 / LOS_NORMALIZADORES.FUNC_total_inscriptos(c.id_curso) porcentaje_aprobacion,
-
+            dcc.id_categoria,
+            LOS_NORMALIZADORES.FUNC_duracion_finalizacion_dias(c.id_curso),
+            LOS_NORMALIZADORES.FUNC_aprobados_cursada(c.id_curso),
+            LOS_NORMALIZADORES.FUNC_total_inscriptos(c.id_curso)
         FROM LOS_NORMALIZADORES.curso c
         JOIN LOS_NORMALIZADORES.sede s ON c.id_sede = s.id_sede
+        JOIN LOS_NORMALIZADORES.categoria ca ON c.id_categoria = ca.id_categoria
         JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dt ON (dt.anio = YEAR(c.fecha_inicio) AND dt.cuatrimestre = LOS_NORMALIZADORES.FUNC_cuatrimestre(c.fecha_inicio) AND dt.mes = MONTH(c.fecha_inicio))
         JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON s.nombre = ds.nombre_sede
         JOIN LOS_NORMALIZADORES.BI_dimension_curso dc ON c.nombre = dc.nombre_curso
-        GROUP BY dt.id_tiempo, ds.id_sede, dc.id_curso
-        ORDER BY dc.id_curso
+        JOIN LOS_NORMALIZADORES.BI_dimension_categoria_curso dcc ON ca.descripcion = dcc.descripcion_categoria
+        GROUP BY dt.id_tiempo, ds.id_sede, c.id_curso, dc.id_curso, dcc.id_categoria
 END
 GO
 
@@ -278,7 +412,7 @@ EXEC LOS_NORMALIZADORES.MIGRACION_TIEMPO
 EXEC LOS_NORMALIZADORES.MIGRACION_CATEGORIA
 EXEC LOS_NORMALIZADORES.MIGRACION_HECHO_INSCRIPCION
 EXEC LOS_NORMALIZADORES.MIGRAR_CURSO
-
+EXEC LOS_NORMALIZADORES.MIGRAR_HECHO_CURSADA
 
 -- Vista 1
 GO
@@ -302,7 +436,9 @@ AS
         dc.descripcion_categoria,
         dt.descripcion_turno
     ORDER BY SUM(hi.cantidad_inscriptos) DESC
-
+GO
+SELECT * FROM LOS_NORMALIZADORES.VW_BI_inscripciones_cat_turnos
+GO
 -- Vista 2
 CREATE VIEW LOS_NORMALIZADORES.VW_BI_inscripciones_tasa_rechazo
 AS
@@ -311,7 +447,7 @@ AS
         ds.nombre_sede,
         CASE 
             WHEN SUM(hi.cantidad_inscriptos) = 0 THEN 0
-            ELSE CAST(SUM(hi.cantidad_rechazados) AS FLOAT) / CAST(SUM(hi.cantidad_inscriptos) AS FLOAT) * 100
+            ELSE CAST(SUM(hi.cantidad_rechazados) AS FLOAT) * 100 / CAST(SUM(hi.cantidad_inscriptos) AS FLOAT) 
         END AS tasa_rechazo
     FROM LOS_NORMALIZADORES.BI_hecho_inscripcion hi
     JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON ds.id_sede = hi.id_sede
@@ -319,3 +455,36 @@ AS
     GROUP BY 
         dti.mes,
         ds.nombre_sede
+GO
+SELECT * FROM LOS_NORMALIZADORES.VW_BI_inscripciones_tasa_rechazo
+GO
+-- vista 3
+
+CREATE VIEW LOS_NORMALIZADORES.VW_BI_desempenio_cursada_sede
+AS
+    SELECT
+        ds.nombre_sede,
+        dti.anio,
+        SUM(CAST(hc.cantidad_aprobados AS FLOAT)) * 100 / SUM(CAST(hc.cantidad_inscriptos AS FLOAT))  AS porcentaje_aprobacion
+    FROM LOS_NORMALIZADORES.BI_hecho_cursada hc
+    JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON ds.id_sede = hc.id_sede
+    JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hc.id_tiempo = dti.id_tiempo)
+    GROUP BY ds.nombre_sede, dti.anio
+GO
+SELECT * FROM LOS_NORMALIZADORES.VW_BI_desempenio_cursada_sede
+GO
+
+-- vista 4
+CREATE VIEW LOS_NORMALIZADORES.VW_BI_promedio_finalizacion_curso
+AS
+    SELECT
+        dc.descripcion_categoria,
+        dti.anio,
+        SUM(CAST(hc.duracion_finalizacion_dias AS FLOAT)) / SUM(CAST(hc.cantidad_aprobados AS FLOAT)) AS promedio_dias_finalizacion
+    FROM LOS_NORMALIZADORES.BI_hecho_cursada hc
+    JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hc.id_tiempo = dti.id_tiempo)
+    JOIN LOS_NORMALIZADORES.BI_dimension_categoria_curso dc ON (hc.id_categoria = dc.id_categoria)
+    GROUP BY dc.descripcion_categoria, dti.anio
+GO
+SELECT * FROM LOS_NORMALIZADORES.VW_BI_promedio_finalizacion_curso
+GO
