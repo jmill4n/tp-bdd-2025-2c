@@ -246,7 +246,6 @@ CREATE TABLE LOS_NORMALIZADORES.BI_hecho_pago(
     id_sede BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_sede(id_sede),
     id_categoria BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_categoria_curso(id_categoria),
     id_medio_de_pago BIGINT REFERENCES LOS_NORMALIZADORES.BI_dimension_medio_de_pago(id_medio_de_pago),
-    porcentaje_fuera_termino BIGINT,
     cantidad_pagos BIGINT,
     cantidad_fuera_termino BIGINT,
     monto_esperado BIGINT,
