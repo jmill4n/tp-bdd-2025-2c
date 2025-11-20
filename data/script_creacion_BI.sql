@@ -55,6 +55,18 @@ IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_rango_etario_alumno', 'FN') IS NOT NULL
 
 IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_medio_de_pago_no_pago', 'FN') IS NOT NULL
     DROP FUNCTION LOS_NORMALIZADORES.FUNC_medio_de_pago_no_pago;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_rango_etario_profesor', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_rango_etario_profesor;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_bloque_satisfaccion', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_bloque_satisfaccion;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_minimo_segun_bloque_satisfaccion', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_minimo_segun_bloque_satisfaccion;
+
+IF OBJECT_ID('LOS_NORMALIZADORES.FUNC_maximo_segun_bloque_satisfaccion', 'FN') IS NOT NULL
+    DROP FUNCTION LOS_NORMALIZADORES.FUNC_maximo_segun_bloque_satisfaccion;
 -------------------------------------------
 -- ELIMINAR PROCEDURES
 -------------------------------------------
@@ -97,6 +109,8 @@ IF OBJECT_ID('LOS_NORMALIZADORES.MIGRAR_MEDIO_DE_PAGO', 'P') IS NOT NULL
 IF OBJECT_ID('LOS_NORMALIZADORES.MIGRAR_HECHO_PAGO', 'P') IS NOT NULL
     DROP PROCEDURE LOS_NORMALIZADORES.MIGRAR_HECHO_PAGO;
 
+IF OBJECT_ID('LOS_NORMALIZADORES.MIGRAR_HECHO_ENCUESTA', 'P') IS NOT NULL
+    DROP PROCEDURE LOS_NORMALIZADORES.MIGRAR_HECHO_ENCUESTA;
 
 -------------------------------------------
 -- ELIMINAR TABLAS (hechos primero, luego dimensiones)
@@ -374,14 +388,30 @@ BEGIN
         (
             SELECT id_rango_etario_alumno
             FROM LOS_NORMALIZADORES.BI_dimension_rango_etario_alumnos
-            WHERE @edad >= minimo AND @edad < maximo
+            WHERE @edad BETWEEN minimo AND maximo
         )
 END
 GO
 
-CREATE FUNCTION LOS_NORMALIZADORES.FUNC_medio_de_pago_no_pago(
-
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_rango_etario_profesor(
+    @fecha_nacimiento DATETIME2
 )
+RETURNS BIGINT --El id_rango_etario_profesor
+AS
+BEGIN
+    DECLARE @edad BIGINT
+    SET @edad = DATEDIFF(YEAR, @fecha_nacimiento, GETDATE())
+
+    RETURN 
+        (
+            SELECT id_rango_etario_profesor
+            FROM LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores
+            WHERE @edad BETWEEN minimo AND maximo
+        )
+END
+GO
+
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_medio_de_pago_no_pago()
 RETURNS BIGINT
 AS
 BEGIN
@@ -389,6 +419,48 @@ BEGIN
         SELECT id_medio_de_pago
         FROM LOS_NORMALIZADORES.BI_dimension_medio_de_pago
         WHERE descripcion_medio_de_pago = 'No Pago'
+    )
+END
+GO
+
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_bloque_satisfaccion(
+    @puntaje BIGINT
+)
+RETURNS BIGINT
+AS
+BEGIN
+    RETURN (
+        SELECT id_bloque_satisfaccion
+        FROM LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion
+        WHERE @puntaje BETWEEN minimo AND maximo
+    )
+END
+GO
+
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_minimo_segun_bloque_satisfaccion(
+    @bloque_satisfaccion BIGINT
+)
+RETURNS BIGINT
+AS
+BEGIN
+    RETURN (
+        SELECT minimo
+        FROM LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion
+        WHERE id_bloque_satisfaccion = @bloque_satisfaccion
+    )
+END
+GO
+
+CREATE FUNCTION LOS_NORMALIZADORES.FUNC_maximo_segun_bloque_satisfaccion(
+    @bloque_satisfaccion BIGINT
+)
+RETURNS BIGINT
+AS
+BEGIN
+    RETURN (
+        SELECT maximo
+        FROM LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion
+        WHERE id_bloque_satisfaccion = @bloque_satisfaccion
     )
 END
 GO
@@ -457,6 +529,15 @@ BEGIN
             LOS_NORMALIZADORES.FUNC_cuatrimestre(f.fecha_emision) AS cuatrimestre,
             MONTH(f.fecha_emision) AS mes
         FROM LOS_NORMALIZADORES.factura f 
+
+        UNION
+
+        SELECT DISTINCT
+            YEAR(e.fecha_registro) AS anio,
+            LOS_NORMALIZADORES.FUNC_semestre(e.fecha_registro) AS semestre,
+            LOS_NORMALIZADORES.FUNC_cuatrimestre(e.fecha_registro) AS cuatrimestre,
+            MONTH(e.fecha_registro) AS mes
+        FROM LOS_NORMALIZADORES.encuesta e
     ) f
 END
 GO
@@ -531,30 +612,10 @@ CREATE PROCEDURE LOS_NORMALIZADORES.MIGRAR_RANGO_ETARIO_ALUMNOS
 AS
 BEGIN
     INSERT INTO LOS_NORMALIZADORES.BI_dimension_rango_etario_alumnos (minimo, maximo, descripcion)
-    VALUES (0,25, 'Menor de 25'), -- 1
-           (25,35, 'Entre 25 y 35'), -- 2
-           (35,50, 'Entre 35 y 50'), -- 3
+    VALUES (0,24, 'Menor de 25'), -- 1
+           (25,34, 'Entre 25 y 35'), -- 2
+           (35,49, 'Entre 35 y 50'), -- 3
            (50,100, 'Mayor de 50') -- 4
-END
-GO
-
-CREATE PROCEDURE LOS_NORMALIZADORES.MIGRAR_RANGO_ETARIO_PROFESORES
-AS
-BEGIN
-    INSERT INTO LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores (minimo, maximo, descripcion)
-    VALUES (25,35, 'Entre 25 y 35'), -- 1
-           (35,50, 'Entre 35 y 50'), -- 2
-           (50,100, 'Mayor de 50') -- 3
-END
-GO
-
-CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_BLOQUE_DE_SATISFACCION
-AS
-BEGIN
-    INSERT INTO LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion (minimo, maximo, descripcion_bloque)
-    VALUES (7,10, 'Satisfechos'), -- 3
-           (5,6, 'Neutrales'), -- 2
-           (1,4, 'Insatisfechos') -- 1
 END
 GO
 
@@ -625,6 +686,48 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE LOS_NORMALIZADORES.MIGRAR_RANGO_ETARIO_PROFESORES
+AS
+BEGIN
+    INSERT INTO LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores (minimo, maximo, descripcion)
+    VALUES (25,34, 'Entre 25 y 35'), -- 1
+           (35,49, 'Entre 35 y 50'), -- 2
+           (50,100, 'Mayor de 50') -- 3
+END
+GO
+
+CREATE PROCEDURE LOS_NORMALIZADORES.MIGRACION_BLOQUE_DE_SATISFACCION
+AS
+BEGIN
+    INSERT INTO LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion (minimo, maximo, descripcion_bloque)
+    VALUES (7,10, 'Satisfechos'), -- 3
+           (5,6, 'Neutrales'), -- 2
+           (1,4, 'Insatisfechos') -- 1
+END
+GO
+
+CREATE PROCEDURE LOS_NORMALIZADORES.MIGRAR_HECHO_ENCUESTA
+AS
+BEGIN
+    INSERT INTO LOS_NORMALIZADORES.BI_hecho_encuesta (id_tiempo, id_sede, id_rango_etario_profesor, id_bloque_satisfaccion, cantidad_satisfaccion)
+        SELECT 
+            dt.id_tiempo,
+            ds.id_sede,
+            LOS_NORMALIZADORES.FUNC_rango_etario_profesor(p.fecha_nacimiento) AS id_rango_etario_profesor,
+            LOS_NORMALIZADORES.FUNC_bloque_satisfaccion(de.respuesta) AS id_bloque_satisfaccion,
+            SUM(CASE WHEN respuesta BETWEEN LOS_NORMALIZADORES.FUNC_minimo_segun_bloque_satisfaccion(LOS_NORMALIZADORES.FUNC_bloque_satisfaccion(de.respuesta)) AND LOS_NORMALIZADORES.FUNC_maximo_segun_bloque_satisfaccion(LOS_NORMALIZADORES.FUNC_bloque_satisfaccion(de.respuesta)) THEN 1 ELSE 0 END) AS cantidad_satisfaccion
+        FROM LOS_NORMALIZADORES.encuesta e
+        JOIN LOS_NORMALIZADORES.curso c ON e.id_curso = c.id_curso
+        JOIN LOS_NORMALIZADORES.sede s ON c.id_sede = s.id_sede
+        JOIN LOS_NORMALIZADORES.profesor p ON c.id_profesor = p.id_profesor
+        JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dt ON (dt.anio = YEAR(e.fecha_registro) AND dt.semestre = LOS_NORMALIZADORES.FUNC_semestre(e.fecha_registro) AND dt.cuatrimestre = LOS_NORMALIZADORES.FUNC_cuatrimestre(e.fecha_registro) AND dt.mes = MONTH(e.fecha_registro))
+        JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON s.nombre = ds.nombre_sede
+        JOIN LOS_NORMALIZADORES.detalle_encuesta de ON e.id_encuesta = de.id_encuesta
+        GROUP BY dt.id_tiempo, ds.id_sede, LOS_NORMALIZADORES.FUNC_rango_etario_profesor(p.fecha_nacimiento), LOS_NORMALIZADORES.FUNC_bloque_satisfaccion(de.respuesta)
+
+END
+GO
+
 -- Ejecutar Procedures
 EXEC LOS_NORMALIZADORES.MIGRACION_TURNO_CURSO
 EXEC LOS_NORMALIZADORES.MIGRACION_SEDE
@@ -639,6 +742,7 @@ EXEC LOS_NORMALIZADORES.MIGRAR_MEDIO_DE_PAGO
 EXEC LOS_NORMALIZADORES.MIGRAR_HECHO_PAGO
 EXEC LOS_NORMALIZADORES.MIGRAR_RANGO_ETARIO_PROFESORES
 EXEC LOS_NORMALIZADORES.MIGRACION_BLOQUE_DE_SATISFACCION
+EXEC LOS_NORMALIZADORES.MIGRAR_HECHO_ENCUESTA
 
 -- Vista 1
 GO
@@ -673,7 +777,7 @@ AS
         ds.nombre_sede,
         CASE 
             WHEN SUM(hi.cantidad_inscriptos) = 0 THEN 0
-            ELSE CAST(SUM(hi.cantidad_rechazados) AS FLOAT) * 100 / CAST(SUM(hi.cantidad_inscriptos) AS FLOAT) 
+            ELSE CAST(SUM(hi.cantidad_rechazados) * 100.0 / SUM(hi.cantidad_inscriptos) AS DECIMAL(18,2))
         END AS tasa_rechazo
     FROM LOS_NORMALIZADORES.BI_hecho_inscripcion hi
     JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON ds.id_sede = hi.id_sede
@@ -691,7 +795,7 @@ AS
     SELECT
         ds.nombre_sede,
         dti.anio,
-        SUM(CAST(hc.cantidad_aprobados AS FLOAT)) * 100 / SUM(CAST(hc.cantidad_inscriptos AS FLOAT))  AS porcentaje_aprobacion
+        CAST(SUM(hc.cantidad_aprobados) * 100.0 / SUM(hc.cantidad_inscriptos) AS DECIMAL(18,2))  AS porcentaje_aprobacion
     FROM LOS_NORMALIZADORES.BI_hecho_cursada hc
     JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON ds.id_sede = hc.id_sede
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hc.id_tiempo = dti.id_tiempo)
@@ -706,7 +810,7 @@ AS
     SELECT
         dc.descripcion_categoria,
         dti.anio,
-        SUM(CAST(hc.duracion_finalizacion_dias AS FLOAT)) / SUM(CAST(hc.cantidad_aprobados AS FLOAT)) AS promedio_dias_finalizacion
+        CAST(SUM(hc.duracion_finalizacion_dias) * 1.0 / SUM(hc.cantidad_aprobados) AS DECIMAL(18,2)) AS promedio_dias_finalizacion
     FROM LOS_NORMALIZADORES.BI_hecho_cursada hc
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hc.id_tiempo = dti.id_tiempo)
     JOIN LOS_NORMALIZADORES.BI_dimension_categoria_curso dc ON (hc.id_categoria = dc.id_categoria)
@@ -722,7 +826,7 @@ AS
         drea.descripcion AS rango_etario,
         dc.descripcion_categoria,
         dti.semestre,
-        SUM(CAST(hf.suma_notas AS FLOAT)) / SUM(CAST(hf.total_inscriptos AS FLOAT)) AS nota_promedio
+        CAST(SUM(hf.suma_notas) * 1.0/ SUM(hf.total_inscriptos) AS DECIMAL(18,2)) AS nota_promedio
     FROM LOS_NORMALIZADORES.BI_hecho_final hf
     JOIN LOS_NORMALIZADORES.BI_dimension_rango_etario_alumnos drea ON (hf.id_rango_etario_alumno = drea.id_rango_etario_alumno)
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hf.id_tiempo = dti.id_tiempo)
@@ -737,7 +841,7 @@ AS
     SELECT
         dti.semestre,
         ds.nombre_sede,
-        SUM(CAST(hf.total_ausentes AS FLOAT)) * 100 / SUM(CAST(hf.total_inscriptos AS FLOAT)) AS porcentaje_ausentismo
+        CAST(SUM(hf.total_ausentes) * 100.0 / SUM(hf.total_inscriptos) AS DECIMAL(18,2)) AS porcentaje_ausentismo
     FROM LOS_NORMALIZADORES.BI_hecho_final hf
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hf.id_tiempo = dti.id_tiempo)
     JOIN LOS_NORMALIZADORES.BI_dimension_sede ds ON ds.id_sede = hf.id_sede
@@ -751,7 +855,7 @@ CREATE VIEW LOS_NORMALIZADORES.VW_BI_desvio_pagos
 AS
     SELECT 
         dti.semestre,
-        SUM(CAST(hp.cantidad_fuera_termino AS FLOAT)) * 100 / SUM(CAST(hp.cantidad_pagos AS FLOAT)) AS porcentaje_desvio_pagos
+        CAST(SUM(hp.cantidad_fuera_termino) * 100.0 / SUM(hp.cantidad_pagos) AS DECIMAL(18,2)) AS porcentaje_desvio_pagos
     FROM LOS_NORMALIZADORES.BI_hecho_pago hp
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hp.id_tiempo = dti.id_tiempo)
     GROUP BY dti.semestre
@@ -764,7 +868,7 @@ CREATE VIEW LOS_NORMALIZADORES.VW_BI_morosidad_mensual
 AS
     SELECT 
         dti.mes,
-        SUM(CAST(hp.monto_adeudado AS FLOAT)) / SUM(CAST(hp.monto_esperado AS FLOAT)) AS tasa_morosidad_mensual
+        CAST(SUM(hp.monto_adeudado)*100.0/SUM(hp.monto_esperado) AS DECIMAL(18,2)) AS tasa_morosidad_mensual
         FROM LOS_NORMALIZADORES.BI_hecho_pago hp
         JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dti ON (hp.id_tiempo = dti.id_tiempo)
         GROUP BY dti.mes
@@ -791,27 +895,27 @@ GO
 SELECT * FROM LOS_NORMALIZADORES.VW_BI_ingreso_categoria_curso
 GO
 
-
-/*
 -- vista 10
 CREATE VIEW LOS_NORMALIZADORES.VW_BI_indice_satisfaccion
 AS
     SELECT 
-        dt.id_tiempo,
-        s.id_sede,
-        rep.id_rango_etario_profesor,
-        SUM(
-            CASE 
-                WHEN bs.descripcion = 'Satisfechos' THEN 3
-                WHEN bs.descripcion = 'Neutrales' THEN 2
-                WHEN bs.descripcion = 'Insatisfechos' THEN 1
-            END
-        ) * 1 / COUNT(*) AS indice_satisfecho
+        dt.anio,
+        s.nombre_sede,
+        rep.descripcion AS rango_etario_profesor,
+        CASE
+            WHEN SUM(he.cantidad_satisfaccion) > 0 
+            THEN CAST((
+                (SUM(CASE WHEN bs.descripcion_bloque = 'Satisfechos' THEN he.cantidad_satisfaccion ELSE 0 END) * 100.0 / SUM(he.cantidad_satisfaccion)) -
+                (SUM(CASE WHEN bs.descripcion_bloque = 'Insatisfechos' THEN he.cantidad_satisfaccion ELSE 0 END) * 100.0 / SUM(he.cantidad_satisfaccion)) 
+                + 100) 
+                / 2 AS DECIMAL(18,2))
+            ELSE 0 END AS indice_satisfaccion
     FROM LOS_NORMALIZADORES.BI_hecho_encuesta he
     JOIN LOS_NORMALIZADORES.BI_dimension_rango_etario_profesores rep ON rep.id_rango_etario_profesor = he.id_rango_etario_profesor
     JOIN LOS_NORMALIZADORES.BI_dimension_bloque_de_satisfaccion bs ON bs.id_bloque_satisfaccion = he.id_bloque_satisfaccion
     JOIN LOS_NORMALIZADORES.BI_dimension_tiempo dt ON dt.id_tiempo = he.id_tiempo
     JOIN LOS_NORMALIZADORES.BI_dimension_sede s ON s.id_sede = he.id_sede
-    GROUP BY dt.id_tiempo, s.id_sede, rep.id_rango_etario_profesor
+    GROUP BY dt.anio, s.nombre_sede, rep.descripcion
 GO
-*/
+SELECT * FROM LOS_NORMALIZADORES.VW_BI_indice_satisfaccion
+GO
