@@ -31,7 +31,6 @@ IF OBJECT_ID('LOS_NORMALIZADORES.VW_BI_ingreso_categoria_curso', 'V') IS NOT NUL
 IF OBJECT_ID('LOS_NORMALIZADORES.VW_BI_indice_satisfaccion', 'V') IS NOT NULL
     DROP VIEW LOS_NORMALIZADORES.VW_BI_indice_satisfaccion;
 
-
 -------------------------------------------
 -- ELIMINAR FUNCIONES
 -------------------------------------------
